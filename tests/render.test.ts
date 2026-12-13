@@ -6,7 +6,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/App';
+import { App } from '../src/App';
 import { KINDS, MASTER_DATASETS, SERVICES } from '../src/data/site-data';
 
 /** 指定パスでアプリ全体を描画し、HTML文字列を返す。 */
@@ -17,14 +17,18 @@ function render(path: string): string {
       getItem: () => null,
       setItem: () => undefined,
     },
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
     history: { pushState: () => undefined },
     dispatchEvent: () => true,
     scrollTo: () => undefined,
   });
-  // 動的テキストの区切りコメントとHTMLエスケープを戻してから検証する。
+  // ------- 動的テキストの区切りコメントとHTMLエスケープを戻す -------
   return renderToString(createElement(App)).replaceAll('<!-- -->', '').replaceAll('&amp;', '&');
 }
 
@@ -127,6 +131,22 @@ describe('主要ページの描画', () => {
   it('未知の提供面IDは404ページを表示する', () => {
     const html = render('/services/no-such-service');
     expect(html).toContain('ページが見つかりません');
+  });
+
+  it('現在のページのナビゲーションに aria-current が付く', () => {
+    const html = render('/kinds');
+    expect(html).toContain('href="/kinds"');
+    expect(html).toContain('aria-current="page"');
+  });
+
+  it('対応なしの提供面は「対応なし」と表示する', () => {
+    const html = render('/kinds');
+    expect(html).toContain('対応なし');
+  });
+
+  it('検索件数が読み上げ用に表示される', () => {
+    expect(render('/kinds')).toContain('34種別を表示しています。');
+    expect(render('/about')).toContain('67データセットを表示しています。');
   });
 
   it('末尾スラッシュ付きパスも同じページを表示する', () => {

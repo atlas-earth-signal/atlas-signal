@@ -4,7 +4,7 @@
 // 提供面5件・種別34件の詳細ページをデータ駆動で描画する。
 // ページはパスで振り分け、未知のパスは404ページを表示する。
 // ============================================================
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ARCH_HUB,
@@ -17,10 +17,10 @@ import {
   SOURCES,
   TSUNAMI_LEVELS,
 } from './data/site-data';
-import type { Kind, Service } from './data/site-data';
+import type { CoverageStatus, Kind, Service } from './data/site-data';
 
 /** ナビゲーション項目。 */
-const NAV = [
+const NAV: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/', label: 'トップ' },
   { href: '/architecture', label: '全体構成' },
   { href: '/services', label: '提供方法' },
@@ -28,22 +28,101 @@ const NAV = [
   { href: '/about', label: '仕組みと運用' },
 ];
 
-/** 現在のパスを正規化して返す。 */
-function currentPath(): string {
-  const path = window.location.pathname.replace(/\/+$/, '');
+/** パスを正規化する。末尾スラッシュを取り除き、空ならトップを返す。 */
+export function normalizePath(pathname: string): string {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    decoded = pathname;
+  }
+  const path = decoded.replace(/\/+$/, '');
   return path === '' ? '/' : path;
 }
 
-/** 内部リンク。SPA遷移として履歴へ積む。 */
-function Link(props: { href: string; children: ReactNode; className?: string }) {
+/** 現在のパスを正規化して返す。 */
+function currentPath(): string {
+  return normalizePath(window.location.pathname);
+}
+
+/** 検索文字列を正規化する。全角・大文字・前後の空白の違いを吸収する。 */
+export function normalizeSearchText(text: string): string {
+  return text.normalize('NFKC').trim().toLowerCase();
+}
+
+/** 検索語が対象文字列のいずれかに含まれるかを返す。空の検索語は常に一致する。 */
+export function matchesSearch(query: string, texts: readonly string[]): boolean {
+  const normalizedQuery = normalizeSearchText(query);
+  if (normalizedQuery === '') return true;
+  return texts.some((text) => normalizeSearchText(text).includes(normalizedQuery));
+}
+
+/** リンクのクリックイベントのうち、遷移方法の判定に使う項目。 */
+export interface LinkClickModifiers {
+  /** 押されたボタンの番号（0が左ボタン）。 */
+  readonly button: number;
+  /** Metaキーが押されているか。 */
+  readonly metaKey: boolean;
+  /** Ctrlキーが押されているか。 */
+  readonly ctrlKey: boolean;
+  /** Shiftキーが押されているか。 */
+  readonly shiftKey: boolean;
+  /** Altキーが押されているか。 */
+  readonly altKey: boolean;
+}
+
+/** 修飾キーなしの左クリックだけをSPA遷移として扱う。 */
+export function isPlainLeftClick(event: LinkClickModifiers): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/** 表示テーマ。 */
+export type Theme = 'light' | 'dark';
+
+/** 保存済みの選択とOS設定から初期テーマを決める。 */
+export function resolveInitialTheme(saved: string | null, prefersDark: boolean): Theme {
+  if (saved === 'light' || saved === 'dark') return saved;
+  return prefersDark ? 'dark' : 'light';
+}
+
+/** 保存済みのテーマ選択を読む。ストレージが使えない環境では未選択として扱う。 */
+function storedTheme(): Theme | null {
+  try {
+    const saved = window.localStorage.getItem('atlas-signal-theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** テーマ選択を保存する。ストレージが使えない環境では保存せずに続行する。 */
+function persistTheme(theme: Theme): void {
+  try {
+    window.localStorage.setItem('atlas-signal-theme', theme);
+  } catch {
+    return;
+  }
+}
+
+/** 内部リンク。通常の左クリックだけをSPA遷移として履歴へ積む。 */
+function Link(props: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+  ariaCurrent?: 'page' | undefined;
+}) {
   return (
     <a
       href={props.href}
       className={props.className}
+      aria-current={props.ariaCurrent}
       onClick={(event) => {
+        if (!isPlainLeftClick(event)) return;
         event.preventDefault();
-        window.history.pushState(null, '', props.href);
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        if (currentPath() !== props.href) {
+          window.history.pushState(null, '', props.href);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
         window.scrollTo({ top: 0 });
       }}
     >
@@ -53,10 +132,15 @@ function Link(props: { href: string; children: ReactNode; className?: string }) 
 }
 
 /** 対応状況の表示ラベル。 */
-function coverageLabel(status: string): string {
-  if (status === 'full') return '対応';
-  if (status === 'foreign-quake-only') return '国外地震のみ';
-  return '—';
+export function coverageLabel(status: CoverageStatus): string {
+  switch (status) {
+    case 'full':
+      return '対応';
+    case 'foreign-quake-only':
+      return '国外地震のみ';
+    case 'none':
+      return '対応なし';
+  }
 }
 
 /** ページ見出し。 */
@@ -106,26 +190,27 @@ function KindCard(props: { kind: Kind }) {
 
 /** 全体構成の流れ図（横並び、狭い画面では縦積み）。 */
 function FlowDiagram() {
-  const layers = [
-    ARCH_LAYERS[0],
-    { id: 'hub', title: ARCH_HUB.title, items: ARCH_HUB.modules },
-    ARCH_LAYERS[1],
-    ARCH_LAYERS[2],
-    ARCH_LAYERS[3],
-  ];
+  const layerById = new Map(ARCH_LAYERS.map((layer) => [layer.id, layer]));
+  const steps = [
+    layerById.get('sources'),
+    { id: 'hub', title: ARCH_HUB.name, items: ARCH_HUB.modules },
+    layerById.get('delivery'),
+    layerById.get('surfaces'),
+    layerById.get('users'),
+  ].filter((step) => step !== undefined);
   return (
-    <div className="flow" role="img" aria-label="情報源から利用者までの全体構成">
-      {layers.map((layer, index) => (
-        <div className="flow-step" key={layer?.id ?? index}>
+    <div className="flow" role="group" aria-label="情報源から利用者までの全体構成">
+      {steps.map((step, index) => (
+        <div className="flow-step" key={step.id}>
           {index > 0 && (
             <span className="flow-arrow" aria-hidden="true">
               →
             </span>
           )}
-          <div className={layer?.id === 'hub' ? 'flow-box hub' : 'flow-box'}>
-            <h3>{layer?.id === 'hub' ? ARCH_HUB.name : layer?.title}</h3>
+          <div className={step.id === 'hub' ? 'flow-box hub' : 'flow-box'}>
+            <h3>{step.title}</h3>
             <ul>
-              {layer?.items.map((item) => (
+              {step.items.map((item) => (
                 <li key={item.name}>
                   <strong>{item.name}</strong>
                   <span>{item.detail}</span>
@@ -348,8 +433,8 @@ function ServicePage(props: { service: Service }) {
             <table>
               <thead>
                 <tr>
-                  <th>コマンド</th>
-                  <th>説明</th>
+                  <th scope="col">コマンド</th>
+                  <th scope="col">説明</th>
                 </tr>
               </thead>
               <tbody>
@@ -378,13 +463,7 @@ function ServicePage(props: { service: Service }) {
 function KindsPage() {
   const [query, setQuery] = useState('');
   const filtered = useMemo(
-    () =>
-      KINDS.filter(
-        (kind) =>
-          kind.name.includes(query) ||
-          kind.description.includes(query) ||
-          kind.source.includes(query),
-      ),
+    () => KINDS.filter((kind) => matchesSearch(query, [kind.name, kind.description, kind.source])),
     [query],
   );
   return (
@@ -407,8 +486,13 @@ function KindsPage() {
             />
           </label>
         </div>
+        <p className="search-count" role="status">
+          {normalizeSearchText(query) === ''
+            ? `${KINDS.length}種別を表示しています。`
+            : `「${query.trim()}」に一致する種別は${filtered.length}件です。`}
+        </p>
         {filtered.length === 0 ? (
-          <p className="muted">「{query}」に一致する種別はありません。</p>
+          <p className="muted">検索語を変えてお試しください。</p>
         ) : (
           <div className="grid kinds-grid">
             {filtered.map((kind) => (
@@ -424,11 +508,11 @@ function KindsPage() {
           <table>
             <thead>
               <tr>
-                <th>種別</th>
-                <th>ATLAS Bot</th>
-                <th>ATLAS Global</th>
-                <th>bosai</th>
-                <th>クライアント</th>
+                <th scope="col">種別</th>
+                <th scope="col">ATLAS Bot</th>
+                <th scope="col">ATLAS Global</th>
+                <th scope="col">bosai</th>
+                <th scope="col">クライアント</th>
               </tr>
             </thead>
             <tbody>
@@ -456,8 +540,13 @@ function KindsPage() {
           <h2>震度の色見本</h2>
           <div className="swatches">
             {SCALE_SWATCHES.map((swatch) => (
-              <span key={swatch.code} className="swatch" style={{ backgroundColor: swatch.color }}>
-                {swatch.label}
+              <span key={swatch.code} className="swatch">
+                <span
+                  className="swatch-chip"
+                  style={{ backgroundColor: swatch.color }}
+                  aria-hidden="true"
+                />
+                <span>{swatch.label}</span>
               </span>
             ))}
           </div>
@@ -496,12 +585,16 @@ function KindPage(props: { kind: Kind }) {
   const index = KINDS.findIndex((item) => item.id === kind.id);
   const prev = KINDS[index - 1];
   const next = KINDS[index + 1];
-  const surfaces = [
-    { label: 'ATLAS Bot', status: kind.coverage.atlas, href: '/services/atlas-bot' },
-    { label: 'ATLAS Global', status: kind.coverage.global, href: '/services/atlas-global' },
-    { label: 'bosai', status: kind.coverage.bosai, href: '/services/bosai' },
-    { label: 'クライアントアプリ', status: kind.coverage.clients, href: '/services/clients' },
+  const surfaceDefs = [
+    { label: 'ATLAS Bot', status: kind.coverage.atlas, serviceId: 'atlas-bot' },
+    { label: 'ATLAS Global', status: kind.coverage.global, serviceId: 'atlas-global' },
+    { label: 'bosai', status: kind.coverage.bosai, serviceId: 'bosai' },
+    { label: 'クライアントアプリ', status: kind.coverage.clients, serviceId: 'clients' },
   ];
+  const surfaces = surfaceDefs.map((surface) => {
+    const service = SERVICES.find((item) => item.id === surface.serviceId);
+    return { ...surface, href: service ? `/services/${service.id}` : undefined };
+  });
   return (
     <>
       <PageHead kicker="KIND" title={kind.name} lead={kind.description} />
@@ -519,7 +612,8 @@ function KindPage(props: { kind: Kind }) {
           <ul className="plain-list">
             {surfaces.map((surface) => (
               <li key={surface.label}>
-                <Link href={surface.href}>{surface.label}</Link> — {coverageLabel(surface.status)}
+                {surface.href ? <Link href={surface.href}>{surface.label}</Link> : surface.label} —{' '}
+                {coverageLabel(surface.status)}
               </li>
             ))}
           </ul>
@@ -538,12 +632,12 @@ function MasterDataSection() {
   const [query, setQuery] = useState('');
   const filtered = useMemo(
     () =>
-      MASTER_DATASETS.filter(
-        (dataset) => dataset.name.includes(query) || (dataset.note ?? '').includes(query),
-      ),
+      MASTER_DATASETS.filter((dataset) => matchesSearch(query, [dataset.name, dataset.note ?? ''])),
     [query],
   );
   const total = MASTER_DATASETS.reduce((sum, dataset) => sum + dataset.count, 0);
+  const seismicStations =
+    MASTER_DATASETS.find((dataset) => dataset.name === '震度観測点')?.count ?? 0;
   const half = Math.ceil(filtered.length / 2);
   const columns = [filtered.slice(0, half), filtered.slice(half)];
   return (
@@ -561,8 +655,9 @@ function MasterDataSection() {
         </label>
       </div>
       <p>
-        地名や区域の解決には、ATLAS が保持するマスターデータを使います。
-        震度観測点4,361件をはじめ、全{MASTER_DATASETS.length}データセットがあります。
+        地名や区域の解決には、ATLAS が保持するマスターデータを使います。 震度観測点
+        {seismicStations.toLocaleString('ja-JP')}件をはじめ、全{MASTER_DATASETS.length}
+        データセットがあります。
       </p>
       <div className="grid master-stats">
         <div className="stat">
@@ -574,12 +669,17 @@ function MasterDataSection() {
           <span>合計件数</span>
         </div>
         <div className="stat">
-          <strong>4,361件</strong>
+          <strong>{seismicStations.toLocaleString('ja-JP')}件</strong>
           <span>震度観測点</span>
         </div>
       </div>
+      <p className="search-count" role="status">
+        {normalizeSearchText(query) === ''
+          ? `${MASTER_DATASETS.length}データセットを表示しています。`
+          : `「${query.trim()}」に一致するデータセットは${filtered.length}件です。`}
+      </p>
       {filtered.length === 0 ? (
-        <p className="muted">「{query}」に一致するデータセットはありません。</p>
+        <p className="muted">検索語を変えてお試しください。</p>
       ) : (
         <div className="master-tables">
           {columns.map((column, columnIndex) =>
@@ -588,8 +688,10 @@ function MasterDataSection() {
                 <table className="master-table">
                   <thead>
                     <tr>
-                      <th>データセット</th>
-                      <th className="count">件数</th>
+                      <th scope="col">データセット</th>
+                      <th scope="col" className="count">
+                        件数
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -742,14 +844,82 @@ function NotFoundPage() {
   );
 }
 
+/** パスから決まるページの種類。 */
+export type Route =
+  | { readonly name: 'home' | 'architecture' | 'services' | 'kinds' | 'about' | 'not-found' }
+  | { readonly name: 'service'; readonly service: Service }
+  | { readonly name: 'kind'; readonly kind: Kind };
+
+/** 正規化済みパスに対応するページを返す。未知のパスは404ページになる。 */
+export function routeForPath(path: string): Route {
+  if (path === '/') return { name: 'home' };
+  if (path === '/architecture') return { name: 'architecture' };
+  if (path === '/services') return { name: 'services' };
+  if (path === '/kinds') return { name: 'kinds' };
+  if (path === '/about') return { name: 'about' };
+  const serviceMatch = path.match(/^\/services\/([^/]+)$/);
+  if (serviceMatch) {
+    const service = SERVICES.find((item) => item.id === serviceMatch[1]);
+    return service ? { name: 'service', service } : { name: 'not-found' };
+  }
+  const kind = KINDS.find((item) => `/${item.id}` === path);
+  return kind ? { name: 'kind', kind } : { name: 'not-found' };
+}
+
+/** ページごとの文書タイトルを返す。 */
+export function titleForRoute(route: Route): string {
+  switch (route.name) {
+    case 'home':
+      return 'ATLAS Signal | 防災情報をひとつの流れで届ける';
+    case 'architecture':
+      return '全体構成 | ATLAS Signal';
+    case 'services':
+      return '提供方法 | ATLAS Signal';
+    case 'service':
+      return `${route.service.name} | ATLAS Signal`;
+    case 'kinds':
+      return '対応情報 | ATLAS Signal';
+    case 'about':
+      return '仕組みと運用 | ATLAS Signal';
+    case 'kind':
+      return `${route.kind.name} | ATLAS Signal`;
+    case 'not-found':
+      return 'ページが見つかりません | ATLAS Signal';
+  }
+}
+
+/** ルートに対応するページ要素を返す。 */
+function pageForRoute(route: Route): ReactNode {
+  switch (route.name) {
+    case 'home':
+      return <HomePage />;
+    case 'architecture':
+      return <ArchitecturePage />;
+    case 'services':
+      return <ServicesPage />;
+    case 'service':
+      return <ServicePage service={route.service} />;
+    case 'kinds':
+      return <KindsPage />;
+    case 'about':
+      return <AboutPage />;
+    case 'kind':
+      return <KindPage kind={route.kind} />;
+    case 'not-found':
+      return <NotFoundPage />;
+  }
+}
+
 /** アプリ全体。ヘッダー・フッターとパス振り分け。 */
-export default function App() {
+export function App() {
   const [path, setPath] = useState(currentPath);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = window.localStorage.getItem('atlas-signal-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
+  const [themeChoice, setThemeChoice] = useState<Theme | null>(storedTheme);
+  const [systemPrefersDark, setSystemPrefersDark] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  const theme = resolveInitialTheme(themeChoice, systemPrefersDark);
+  const mainRef = useRef<HTMLElement>(null);
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
     const onPop = () => setPath(currentPath());
@@ -758,44 +928,33 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (event: MediaQueryListEvent) => setSystemPrefersDark(event.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('atlas-signal-theme', theme);
   }, [theme]);
 
-  let page: ReactNode;
-  let title = 'ATLAS Signal | 防災情報をひとつの流れで届ける';
-  const serviceMatch = path.match(/^\/services\/([^/]+)$/);
-  const kind = KINDS.find((item) => `/${item.id}` === path);
-  if (path === '/') {
-    page = <HomePage />;
-  } else if (path === '/architecture') {
-    page = <ArchitecturePage />;
-    title = '全体構成 | ATLAS Signal';
-  } else if (path === '/services') {
-    page = <ServicesPage />;
-    title = '提供方法 | ATLAS Signal';
-  } else if (serviceMatch) {
-    const id = serviceMatch[1];
-    const service = SERVICES.find((item) => item.id === id);
-    page = service ? <ServicePage service={service} /> : <NotFoundPage />;
-    title = service ? `${service.name} | ATLAS Signal` : title;
-  } else if (path === '/kinds') {
-    page = <KindsPage />;
-    title = '対応情報 | ATLAS Signal';
-  } else if (path === '/about') {
-    page = <AboutPage />;
-    title = '仕組みと運用 | ATLAS Signal';
-  } else if (kind) {
-    page = <KindPage kind={kind} />;
-    title = `${kind.name} | ATLAS Signal`;
-  } else {
-    page = <NotFoundPage />;
-    title = 'ページが見つかりません | ATLAS Signal';
-  }
+  const route = routeForPath(path);
+  const title = titleForRoute(route);
 
   useEffect(() => {
     document.title = title;
-  }, [title]);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [path, title]);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    setThemeChoice(next);
+    persistTheme(next);
+  };
 
   return (
     <>
@@ -813,6 +972,7 @@ export default function App() {
               key={item.href}
               href={item.href}
               className={path === item.href ? 'nav-link active' : 'nav-link'}
+              ariaCurrent={path === item.href ? 'page' : undefined}
             >
               {item.label}
             </Link>
@@ -822,13 +982,14 @@ export default function App() {
           type="button"
           className="theme-toggle"
           aria-label={theme === 'dark' ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え'}
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-pressed={theme === 'dark'}
+          onClick={toggleTheme}
         >
           {theme === 'dark' ? 'ライト' : 'ダーク'}
         </button>
       </header>
-      <main id="main" className="container">
-        {page}
+      <main id="main" className="container" ref={mainRef} tabIndex={-1}>
+        {pageForRoute(route)}
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">

@@ -28,7 +28,17 @@ describe('掲載データ', () => {
   });
 
   it('種別IDは固定ページのパスと衝突しない', () => {
-    const reserved = new Set(['about', 'architecture', 'kinds', 'services']);
+    const reserved = new Set([
+      'about',
+      'architecture',
+      'assets',
+      'favicon',
+      'index',
+      'kinds',
+      'manifest',
+      'robots',
+      'services',
+    ]);
     for (const kind of KINDS) {
       expect(reserved.has(kind.id)).toBe(false);
     }
@@ -176,8 +186,15 @@ describe('掲載データの整合性', () => {
   });
 
   it('サイト共通の外部URLはHTTPSである', () => {
-    expect(SITE.bosaiUrl).toMatch(/^https:\/\//);
-    expect(SITE.githubOrgUrl).toMatch(/^https:\/\//);
+    expect(new URL(SITE.bosaiUrl).protocol).toBe('https:');
+    expect(new URL(SITE.githubOrgUrl).protocol).toBe('https:');
     expect(SITE.hubName).toBe('ATLAS');
+  });
+
+  it('種別詳細からリンクする提供面IDがすべて存在する', () => {
+    const ids = new Set(SERVICES.map((service) => service.id));
+    for (const id of ['atlas-bot', 'atlas-global', 'bosai', 'clients']) {
+      expect(ids.has(id)).toBe(true);
+    }
   });
 });

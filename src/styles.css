@@ -55,6 +55,17 @@ a:hover {
   text-decoration: underline;
 }
 
+/* キーボード操作時のフォーカス位置を常に見えるようにする。 */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ページ遷移時のプログラム的なフォーカスでは枠を出さない。 */
+main:focus:not(:focus-visible) {
+  outline: none;
+}
+
 h1,
 h2,
 h3 {
@@ -267,23 +278,23 @@ p {
 }
 
 .services-grid {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 }
 
 .kinds-grid {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
 }
 
 .sources-grid {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
 }
 
 .flow-cards {
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
 }
 
 .grid.two {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 }
 
 .card {
@@ -487,10 +498,29 @@ thead th {
 }
 
 .swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
   border-radius: 0.6rem;
+  background: var(--surface-muted);
   padding: 0.45rem 0.8rem;
   font-weight: 700;
-  color: #10222f;
+  color: var(--text);
+}
+
+.swatch-chip {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  flex: none;
+}
+
+.search-count {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.8rem;
 }
 
 .dot {

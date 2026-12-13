@@ -2,6 +2,7 @@
 // サイト掲載データ（種別・提供面・構成）
 // 種別・提供面・全体構成・情報源の掲載内容をここに集約する。
 // 件数の正本はこのファイルで、テストで件数を検証する。
+// 掲載データは読み取り専用とし、描画側での書き換えを防ぐ。
 // ============================================================
 
 /** 提供面ごとの対応状況。 */
@@ -10,70 +11,146 @@ export type CoverageStatus = 'full' | 'foreign-quake-only' | 'none';
 /** 情報種別1件の定義。 */
 export interface Kind {
   /** URLに使う種別ID。 */
-  id: string;
+  readonly id: string;
   /** 表示名。 */
-  name: string;
+  readonly name: string;
   /** 内容の説明。 */
-  description: string;
+  readonly description: string;
   /** 主な情報源。 */
-  source: string;
+  readonly source: string;
   /** 提供面ごとの対応状況。 */
-  coverage: {
-    atlas: CoverageStatus;
-    global: CoverageStatus;
-    bosai: CoverageStatus;
-    clients: CoverageStatus;
+  readonly coverage: {
+    readonly atlas: CoverageStatus;
+    readonly global: CoverageStatus;
+    readonly bosai: CoverageStatus;
+    readonly clients: CoverageStatus;
   };
+}
+
+/** 提供面の外部リンクの定義。 */
+export interface ServiceLink {
+  /** リンクの表示名。 */
+  readonly label: string;
+  /** リンク先URL。 */
+  readonly href: string;
+}
+
+/** Botのコマンド1件の定義。 */
+export interface ServiceCommand {
+  /** コマンド名。 */
+  readonly name: string;
+  /** コマンドの説明。 */
+  readonly description: string;
 }
 
 /** 提供面1件の定義。 */
 export interface Service {
   /** URLに使う提供面ID。 */
-  id: string;
+  readonly id: string;
   /** 表示名。 */
-  name: string;
+  readonly name: string;
   /** 正式名称・補足。 */
-  fullName: string;
+  readonly fullName: string;
   /** 対象者。 */
-  audience: string;
+  readonly audience: string;
   /** 提供形態。 */
-  format: string;
+  readonly format: string;
   /** 提供状態。 */
-  status: string;
+  readonly status: string;
   /** 概要。 */
-  summary: string;
+  readonly summary: string;
   /** 始め方の手順。 */
-  steps: string[];
+  readonly steps: readonly string[];
   /** 備考。 */
-  notes: string[];
+  readonly notes: readonly string[];
   /** 外部リンク（任意）。 */
-  link?: { label: string; href: string };
+  readonly link?: ServiceLink;
   /** Botのコマンド表（任意）。 */
-  commands?: Array<{ name: string; description: string }>;
+  readonly commands?: readonly ServiceCommand[];
+}
+
+/** 構成図の項目1件の定義。 */
+export interface ArchItem {
+  /** 項目名。 */
+  readonly name: string;
+  /** 項目の説明。 */
+  readonly detail: string;
 }
 
 /** 構成図の層1件の定義。 */
 export interface ArchLayer {
   /** 層ID。 */
-  id: string;
+  readonly id: string;
   /** 層の見出し。 */
-  title: string;
+  readonly title: string;
   /** 層に含まれる項目。 */
-  items: Array<{ name: string; detail: string }>;
+  readonly items: readonly ArchItem[];
+}
+
+/** ハブ層の定義。 */
+export interface ArchHub {
+  /** 層の見出し。 */
+  readonly title: string;
+  /** ハブの表示名。 */
+  readonly name: string;
+  /** ハブの説明。 */
+  readonly detail: string;
+  /** ハブの構成要素。 */
+  readonly modules: readonly ArchItem[];
 }
 
 /** マスターデータ1件の定義。 */
 export interface MasterDataset {
   /** データセット名。 */
-  name: string;
+  readonly name: string;
   /** 件数。 */
-  count: number;
+  readonly count: number;
   /** 件数に添える注記（任意）。 */
-  note?: string;
+  readonly note?: string;
+}
+
+/** 震度の色見本1件の定義。 */
+export interface ScaleSwatch {
+  /** 震度のコード。 */
+  readonly code: string;
+  /** 震度の表示名。 */
+  readonly label: string;
+  /** 見本の色。 */
+  readonly color: string;
+}
+
+/** 津波の段階1件の定義。 */
+export interface TsunamiLevel {
+  /** 段階の表示名。 */
+  readonly name: string;
+  /** 段階の色。 */
+  readonly color: string;
+  /** 段階ごとの行動の目安。 */
+  readonly guidance: string;
+}
+
+/** 情報源1件の定義。 */
+export interface Source {
+  /** 情報源の表示名。 */
+  readonly name: string;
+  /** 情報源の注記。 */
+  readonly note: string;
+}
+
+/** サイト共通の定数の定義。 */
+export interface SiteInfo {
+  /** サイト名。 */
+  readonly name: string;
+  /** ハブの表示名。 */
+  readonly hubName: string;
+  /** bosai のURL。 */
+  readonly bosaiUrl: string;
+  /** GitHub 組織のURL。 */
+  readonly githubOrgUrl: string;
 }
 
 /** 対応する情報34種別。 */
-export const KINDS: Kind[] = [
+export const KINDS: readonly Kind[] = [
   {
     id: 'earthquake',
     name: '地震情報',
@@ -498,7 +575,7 @@ export const KINDS: Kind[] = [
 ];
 
 /** 提供面5件。 */
-export const SERVICES: Service[] = [
+export const SERVICES: readonly Service[] = [
   {
     id: 'atlas-bot',
     name: 'ATLAS',
@@ -672,7 +749,7 @@ export const SERVICES: Service[] = [
 ];
 
 /** 全体構成の層（ハブ層を除く）。 */
-export const ARCH_LAYERS: ArchLayer[] = [
+export const ARCH_LAYERS: readonly ArchLayer[] = [
   {
     id: 'sources',
     title: '情報源',
@@ -764,7 +841,7 @@ export const ARCH_LAYERS: ArchLayer[] = [
 ];
 
 /** ハブ層の定義。 */
-export const ARCH_HUB = {
+export const ARCH_HUB: ArchHub = {
   title: 'ハブ',
   name: 'ATLAS',
   detail: '発表の集約と配信を担います。',
@@ -789,7 +866,7 @@ export const ARCH_HUB = {
 };
 
 /** 震度の色見本。 */
-export const SCALE_SWATCHES = [
+export const SCALE_SWATCHES: readonly ScaleSwatch[] = [
   {
     code: '1',
     label: '震度1',
@@ -838,7 +915,7 @@ export const SCALE_SWATCHES = [
 ];
 
 /** 津波の段階。 */
-export const TSUNAMI_LEVELS = [
+export const TSUNAMI_LEVELS: readonly TsunamiLevel[] = [
   {
     name: '大津波警報',
     color: '#6a1b9a',
@@ -862,7 +939,7 @@ export const TSUNAMI_LEVELS = [
 ];
 
 /** 情報源の一覧。 */
-export const SOURCES = [
+export const SOURCES: readonly Source[] = [
   {
     name: '気象庁',
     note: '地震・津波・台風などの公式発表',
@@ -938,7 +1015,7 @@ export const SOURCES = [
 ];
 
 /** マスターデータ全67データセット。 */
-export const MASTER_DATASETS: MasterDataset[] = [
+export const MASTER_DATASETS: readonly MasterDataset[] = [
   { name: '表層地盤データ（J-SHIS）', count: 6224800, note: '内部利用のみ・配信なし' },
   { name: '確率論的地震動予測地図（J-SHIS）', count: 5989018, note: '内部利用のみ・配信なし' },
   { name: '深部地盤データ（J-SHIS）', count: 3266221, note: '内部利用のみ・配信なし' },
@@ -1009,7 +1086,7 @@ export const MASTER_DATASETS: MasterDataset[] = [
 ];
 
 /** サイト共通の定数。 */
-export const SITE = {
+export const SITE: SiteInfo = {
   name: 'ATLAS Signal',
   hubName: 'ATLAS',
   bosaiUrl: 'https://bosai.vercel.app',

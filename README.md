@@ -5,7 +5,7 @@ ATLAS が、どの提供面で・どう始めれば使えるかをまとめて�
 
 | 項目 | 内容 |
 | --- | --- |
-| バージョン | 2.0.0-alpha.1 |
+| バージョン | 0.1.0 |
 | 実装 | React + TypeScript + Vite（静的サイト） |
 | リポジトリ | atlas-earth-signal/atlas-signal |
 

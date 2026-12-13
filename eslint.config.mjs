@@ -3,5 +3,5 @@
 // ============================================================
 import gts from 'gts';
 
-/** gts の推奨設定をそのまま使う。 */
-export default [...gts];
+/** gts の推奨設定を使い、ビルド成果物だけを除外する。 */
+export default [{ ignores: ['dist/**'] }, ...gts];

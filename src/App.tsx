@@ -57,6 +57,11 @@ export function matchesSearch(query: string, texts: readonly string[]): boolean 
   return texts.some((text) => normalizeSearchText(text).includes(normalizedQuery));
 }
 
+/** 種別が検索語に一致するか。英字ID（eew等）でも引けるようにする。 */
+export function kindMatchesSearch(kind: Kind, query: string): boolean {
+  return matchesSearch(query, [kind.id, kind.name, kind.description, kind.source]);
+}
+
 /** リンクのクリックイベントのうち、遷移方法の判定に使う項目。 */
 export interface LinkClickModifiers {
   /** 押されたボタンの番号（0が左ボタン）。 */
@@ -462,10 +467,7 @@ function ServicePage(props: { service: Service }) {
 /** 対応情報の一覧ページ。検索と対応表つき。 */
 function KindsPage() {
   const [query, setQuery] = useState('');
-  const filtered = useMemo(
-    () => KINDS.filter((kind) => matchesSearch(query, [kind.name, kind.description, kind.source])),
-    [query],
-  );
+  const filtered = useMemo(() => KINDS.filter((kind) => kindMatchesSearch(kind, query)), [query]);
   return (
     <>
       <PageHead

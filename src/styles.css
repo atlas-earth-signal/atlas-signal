@@ -246,6 +246,12 @@ p {
   color: var(--accent-strong);
 }
 
+/* 狭い画面の2カラムでも「REST + SSE」が折り返さない大きさにする。 */
+.hero-stats .stat strong {
+  font-size: clamp(1.15rem, 5.5vw, 1.7rem);
+  white-space: nowrap;
+}
+
 .stat span {
   color: var(--muted);
   font-size: 0.9rem;

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   coverageLabel,
   isPlainLeftClick,
+  kindMatchesSearch,
   matchesSearch,
   normalizePath,
   normalizeSearchText,
@@ -35,6 +36,19 @@ describe('検索の正規化', () => {
     expect(matchesSearch('DMDSS', ['緊急地震速報', 'DMDSS（dmdata.jp）'])).toBe(true);
     expect(matchesSearch('  ', ['地震情報'])).toBe(true);
     expect(matchesSearch('津波', ['地震情報'])).toBe(false);
+  });
+
+  it('種別は英字IDでも検索できる', () => {
+    const eew = {
+      id: 'eew',
+      name: '緊急地震速報',
+      description: '強い揺れが到達する前に知らせる速報。',
+      source: 'DMDSS（dmdata.jp）',
+      coverage: { atlas: 'full', global: 'none', bosai: 'full', clients: 'full' },
+    } as const;
+    expect(kindMatchesSearch(eew, 'eew')).toBe(true);
+    expect(kindMatchesSearch(eew, 'ＥＥＷ')).toBe(true);
+    expect(kindMatchesSearch(eew, '津波')).toBe(false);
   });
 });
 

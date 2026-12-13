@@ -38,6 +38,7 @@ describe('掲載データ', () => {
       'manifest',
       'robots',
       'services',
+      'theme-init',
     ]);
     for (const kind of KINDS) {
       expect(reserved.has(kind.id)).toBe(false);

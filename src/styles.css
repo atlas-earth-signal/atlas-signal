@@ -1,0 +1,543 @@
+/* ============================================================
+   ATLAS Signal スタイル
+   デザイントークン → 土台 → レイアウト → 部品の順。
+   縦に長い1カラムを避け、グリッドとカードで階層を作る。
+   ============================================================ */
+
+/* ------- デザイントークン ------- */
+:root {
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --surface-muted: #eaf1f7;
+  --text: #14232f;
+  --muted: #55707f;
+  --border: #d3e0ea;
+  --accent: #0b6fa4;
+  --accent-strong: #0b3b5e;
+  --on-accent: #ffffff;
+  --shadow: 0 10px 30px rgb(11 59 94 / 10%);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0a1622;
+  --surface: #122636;
+  --surface-muted: #18334a;
+  --text: #e8f2f8;
+  --muted: #a8c2d4;
+  --border: #274b66;
+  --accent: #38b6e8;
+  --accent-strong: #7dd3fc;
+  --on-accent: #06283d;
+  --shadow: 0 10px 30px rgb(0 0 0 / 35%);
+  color-scheme: dark;
+}
+
+/* ------- 土台 ------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.35;
+  margin: 0 0 0.6rem;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+.container {
+  width: min(1180px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.kicker {
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.lead {
+  font-size: 1.08rem;
+  max-width: 46rem;
+}
+
+/* ------- ヘッダー・フッター ------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.65rem max(1rem, calc((100% - 1180px) / 2));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.nav-link {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.nav-link.active {
+  background: var(--surface-muted);
+  font-weight: 700;
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.site-footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding-block: 2rem;
+}
+
+.footer-inner nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-content: start;
+}
+
+/* ------- ヒーロー・見出し ------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding-block: 3rem 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1.4rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  font-weight: 700;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.7rem;
+  color: var(--accent-strong);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.page-head {
+  padding-block: 2.6rem 0.5rem;
+}
+
+.page-head h1 {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+}
+
+/* ------- セクション・グリッド・カード ------- */
+.section {
+  margin-top: 2.6rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.services-grid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.kinds-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.sources-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.flow-cards {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.grid.two {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.card.compact {
+  padding: 1rem;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.badge {
+  background: var(--surface-muted);
+  color: var(--accent-strong);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-link {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
+.chip-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  color: var(--text);
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+}
+
+.step-number {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+/* ------- 構成図 ------- */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.flow-box {
+  flex: 1;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.flow-box.hub {
+  border-color: var(--accent);
+  background: var(--surface-muted);
+}
+
+.flow-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.flow-box li strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.flow-box li span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ------- 表・リスト・その他部品 ------- */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 560px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  background: var(--surface-muted);
+}
+
+.plain-list {
+  margin: 0 0 0.9rem;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.steps {
+  margin: 0 0 1.2rem;
+  padding-inline-start: 1.4rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.8rem;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.search input {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.55rem 1rem;
+  min-width: min(320px, 80vw);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.swatch {
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  font-weight: 700;
+  color: #10222f;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  margin-inline-end: 0.5rem;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.4rem;
+  font-weight: 700;
+}
+
+/* ------- 狭い画面 ------- */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 2rem;
+  }
+
+  .flow {
+    flex-direction: column;
+  }
+
+  .flow-step {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-arrow {
+    transform: rotate(90deg);
+    align-self: center;
+  }
+
+  .site-header {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .site-header nav {
+    order: 3;
+    width: 100%;
+    margin-inline-start: 0;
+  }
+}

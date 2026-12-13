@@ -1,0 +1,11 @@
+{
+  "name": "ATLAS Signal",
+  "short_name": "ATLAS Signal",
+  "description": "ATLAS の提供方法と仕組みを案内する公式サイト",
+  "lang": "ja",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a1622",
+  "theme_color": "#0b3b5e",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

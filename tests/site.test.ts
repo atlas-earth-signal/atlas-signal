@@ -1,9 +1,10 @@
 // ============================================================
 // サイト掲載データの検証
-// 件数の正本（種別34件・提供面5件）と、提供面IDの集合を守る。
+// 件数の正本（種別34件・提供面5件・マスターデータ67件）と、
+// 提供面IDの集合を守る。
 // ============================================================
 import { describe, expect, it } from 'vitest';
-import { ARCH_LAYERS, KINDS, SERVICES, SITE } from '../src/data/site-data';
+import { ARCH_LAYERS, KINDS, MASTER_DATASETS, SERVICES, SITE } from '../src/data/site-data';
 
 describe('掲載データ', () => {
   it('種別は34件でIDが重複しない', () => {
@@ -44,6 +45,16 @@ describe('掲載データ', () => {
       'atlas-api',
     ]);
     expect(SITE.name).toBe('ATLAS Signal');
+  });
+
+  it('マスターデータは67件で名前が重複せず、合計件数が一致する', () => {
+    expect(MASTER_DATASETS).toHaveLength(67);
+    expect(new Set(MASTER_DATASETS.map((dataset) => dataset.name)).size).toBe(67);
+    expect(MASTER_DATASETS.reduce((sum, dataset) => sum + dataset.count, 0)).toBe(20326634);
+    expect(MASTER_DATASETS.find((dataset) => dataset.name === '震度観測点')?.count).toBe(4361);
+    for (const dataset of MASTER_DATASETS) {
+      expect(dataset.count).toBeGreaterThan(0);
+    }
   });
 
   it('構成図は情報源・配信・提供面・利用者の4層（ハブは別枠）', () => {

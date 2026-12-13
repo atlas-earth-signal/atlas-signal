@@ -509,6 +509,35 @@ thead th {
   font-weight: 700;
 }
 
+/* ------- マスターデータ表 ------- */
+.master-stats {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-bottom: 1rem;
+}
+
+.master-tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.master-table {
+  min-width: 0;
+}
+
+.master-table .count {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dataset-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: normal;
+}
+
 /* ------- 狭い画面 ------- */
 @media (max-width: 860px) {
   .hero {
@@ -539,5 +568,9 @@ thead th {
     order: 3;
     width: 100%;
     margin-inline-start: 0;
+  }
+
+  .master-tables {
+    grid-template-columns: 1fr;
   }
 }

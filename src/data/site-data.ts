@@ -62,6 +62,16 @@ export interface ArchLayer {
   items: Array<{ name: string; detail: string }>;
 }
 
+/** マスターデータ1件の定義。 */
+export interface MasterDataset {
+  /** データセット名。 */
+  name: string;
+  /** 件数。 */
+  count: number;
+  /** 件数に添える注記（任意）。 */
+  note?: string;
+}
+
 /** 対応する情報34種別。 */
 export const KINDS: Kind[] = [
   {
@@ -925,6 +935,77 @@ export const SOURCES = [
     name: 'NOWPHAS（全国港湾海洋波浪情報網）',
     note: '港湾で観測される波浪の実況（有義波高・周期・波向）',
   },
+];
+
+/** マスターデータ全67データセット。 */
+export const MASTER_DATASETS: MasterDataset[] = [
+  { name: '表層地盤データ（J-SHIS）', count: 6224800, note: '内部利用のみ・配信なし' },
+  { name: '確率論的地震動予測地図（J-SHIS）', count: 5989018, note: '内部利用のみ・配信なし' },
+  { name: '深部地盤データ（J-SHIS）', count: 3266221, note: '内部利用のみ・配信なし' },
+  { name: '地すべり地形', count: 2338177 },
+  { name: '国勢調査メッシュ人口', count: 1163775 },
+  { name: '土砂災害危険箇所', count: 909130 },
+  { name: '指定緊急避難場所', count: 115984 },
+  { name: '指定避難所', count: 83450 },
+  { name: '農業用ため池', count: 161778 },
+  { name: '緊急輸送道路', count: 15246 },
+  { name: '河川', count: 6894, note: '858水系' },
+  { name: '地すべり防止区域', count: 6325 },
+  { name: '河川観測点', count: 4430 },
+  { name: '震度観測点', count: 4361 },
+  { name: '活断層', count: 3248 },
+  { name: '観測点の所属都道府県', count: 2845 },
+  { name: '流域界', count: 2588 },
+  { name: '高速道路のインターチェンジ・ジャンクション', count: 2384 },
+  { name: '市区町村', count: 1898 },
+  { name: '市区町村ポリゴン', count: 1898 },
+  { name: '住宅ストック', count: 1898 },
+  { name: '国勢調査（人口・世帯）', count: 1898 },
+  { name: '市町村等（地震津波関係）', count: 1894 },
+  { name: '市町村等（気象警報等）', count: 1805 },
+  { name: '市町村等（火山関係）', count: 1745 },
+  { name: '市町村等（指定河川洪水予報）', count: 1741 },
+  { name: 'IOC潮位観測点', count: 1341 },
+  { name: 'アメダス観測点（気象庁から取得）', count: 1286 },
+  { name: 'アメダス観測点（静的マスター）', count: 1286 },
+  { name: '世界の火山', count: 1209 },
+  { name: 'ダム観測点', count: 875 },
+  { name: '災害拠点病院', count: 790 },
+  { name: '市町村等をまとめた地域等', count: 375 },
+  { name: '台湾の行政区画', count: 368 },
+  { name: '震央地名', count: 343 },
+  { name: '土砂災害警戒区域', count: 269 },
+  { name: '潮位観測点', count: 251 },
+  { name: 'プレート境界', count: 241 },
+  { name: '津波浸水想定区域', count: 241 },
+  { name: '津波観測点', count: 239 },
+  { name: '海底地震津波観測点', count: 237 },
+  { name: '世界の国・地域', count: 237 },
+  { name: '緊急地震速報の区域ポリゴン', count: 188 },
+  { name: '世界地震観測網（GSN）', count: 174 },
+  { name: '地すべり地形の索引', count: 150 },
+  { name: '一次細分区域', count: 142 },
+  { name: '火山', count: 111 },
+  { name: '高潮浸水想定区域', count: 86, note: '都道府県×浸水深' },
+  { name: '波浪観測点', count: 77 },
+  { name: '全国・地方予報区等', count: 67 },
+  { name: '津波区域', count: 66 },
+  { name: '海岸線', count: 66 },
+  { name: '津波予報区の海岸線', count: 66 },
+  { name: '府県予報区等', count: 64 },
+  { name: '緊急地震速報の府県予報区', count: 56 },
+  { name: '地方海上予報区', count: 48 },
+  { name: '地震情報の都道府県等', count: 47 },
+  { name: '都道府県ポリゴン', count: 47 },
+  { name: '天気予報くらべ', count: 47 },
+  { name: 'DART津波ブイ', count: 39 },
+  { name: '境界データのパッケージ', count: 27, note: '構成データセット数' },
+  { name: '緊急地震速報の地方予報区', count: 14 },
+  { name: '世界の地域区分', count: 12 },
+  { name: '洪水浸水想定区域（浸水継続時間）', count: 7, note: '継続時間の区分別' },
+  { name: '洪水浸水想定区域', count: 6, note: '浸水深の区分別' },
+  { name: '洪水浸水想定区域（計画規模）', count: 6, note: '浸水深の区分別' },
+  { name: '家屋倒壊等氾濫想定区域', count: 2, note: '危険区域の区分別' },
 ];
 
 /** サイト共通の定数。 */

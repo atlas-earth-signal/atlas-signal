@@ -10,6 +10,7 @@ import {
   ARCH_HUB,
   ARCH_LAYERS,
   KINDS,
+  MASTER_DATASETS,
   SCALE_SWATCHES,
   SERVICES,
   SITE,
@@ -532,6 +533,88 @@ function KindPage(props: { kind: Kind }) {
   );
 }
 
+/** マスターデータ全件の表。検索つき、広い画面では2カラム表。 */
+function MasterDataSection() {
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(
+    () =>
+      MASTER_DATASETS.filter(
+        (dataset) => dataset.name.includes(query) || (dataset.note ?? '').includes(query),
+      ),
+    [query],
+  );
+  const total = MASTER_DATASETS.reduce((sum, dataset) => sum + dataset.count, 0);
+  const half = Math.ceil(filtered.length / 2);
+  const columns = [filtered.slice(0, half), filtered.slice(half)];
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>マスターデータ</h2>
+        <label className="search">
+          <span className="visually-hidden">データセットを検索</span>
+          <input
+            type="search"
+            placeholder="データセット名で検索"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      </div>
+      <p>
+        地名や区域の解決には、ATLAS が保持するマスターデータを使います。
+        震度観測点4,361件をはじめ、全{MASTER_DATASETS.length}データセットがあります。
+      </p>
+      <div className="grid master-stats">
+        <div className="stat">
+          <strong>{MASTER_DATASETS.length}</strong>
+          <span>データセット</span>
+        </div>
+        <div className="stat">
+          <strong>{total.toLocaleString('ja-JP')}件</strong>
+          <span>合計件数</span>
+        </div>
+        <div className="stat">
+          <strong>4,361件</strong>
+          <span>震度観測点</span>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <p className="muted">「{query}」に一致するデータセットはありません。</p>
+      ) : (
+        <div className="master-tables">
+          {columns.map((column, columnIndex) =>
+            column.length === 0 ? null : (
+              <div className="table-wrap" key={columnIndex}>
+                <table className="master-table">
+                  <thead>
+                    <tr>
+                      <th>データセット</th>
+                      <th className="count">件数</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {column.map((dataset) => (
+                      <tr key={dataset.name}>
+                        <td>{dataset.name}</td>
+                        <td className="count">
+                          {dataset.count.toLocaleString('ja-JP')}件
+                          {dataset.note ? (
+                            <span className="dataset-note">（{dataset.note}）</span>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ),
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** 仕組みと運用ページ。 */
 function AboutPage() {
   const flow = [
@@ -611,15 +694,8 @@ function AboutPage() {
             緊急地震速報は DMDSS の二次利用制限のため、許可されたクライアントにのみ配信します。
           </p>
         </article>
-        <article className="card">
-          <h2>マスターデータ</h2>
-          <p>
-            地名・区域・観測点の解決にはマスターデータを使います。震度観測点、河川・ダム観測点、
-            気象庁の予報区・区域、避難場所・避難所、火山など、表示と照合に必要なデータを保持しています。
-            データセットごとの件数と出典条件は、提供面の案内と合わせて順次公開します。
-          </p>
-        </article>
       </section>
+      <MasterDataSection />
       <section className="section grid two">
         <article className="card">
           <h2>こんなときは</h2>

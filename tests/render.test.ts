@@ -28,7 +28,9 @@ function render(path: string): string {
     dispatchEvent: () => true,
     scrollTo: () => undefined,
   });
-  // ------- 動的テキストの区切りコメントとHTMLエスケープを戻す -------
+  // ------------------
+  // 動的テキストの区切りコメントとHTMLエスケープを戻す
+  // ------------------
   return renderToString(createElement(App)).replaceAll('<!-- -->', '').replaceAll('&amp;', '&');
 }
 

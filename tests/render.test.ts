@@ -1,8 +1,6 @@
-// ============================================================
-// 主要ページの描画検証
+// 🖼️ 主要ページの描画検証
 // window を最小限スタブしてサーバー描画し、各ページが
 // 掲載データを欠かさず表示することを守る。
-// ============================================================
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -28,9 +26,7 @@ function render(path: string): string {
     dispatchEvent: () => true,
     scrollTo: () => undefined,
   });
-  // ------------------
-  // 動的テキストの区切りコメントとHTMLエスケープを戻す
-  // ------------------
+  // 💡 動的テキストの区切りコメントとHTMLエスケープを戻す
   return renderToString(createElement(App)).replaceAll('<!-- -->', '').replaceAll('&amp;', '&');
 }
 

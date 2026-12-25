@@ -4,7 +4,11 @@
 [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に、バージョン番号は
 [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 
-## [未リリース]
+## [Unreleased]
+
+### 変更
+
+- CHANGELOGの未リリース節の表記を `[Unreleased]` に統一し、バージョン管理の手順をCONTRIBUTINGに明記した。
 
 ### 修正
 

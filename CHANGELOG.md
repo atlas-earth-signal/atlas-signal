@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### 追加
+
+- Dependabot（週次、minor/patchはグループ化、majorは個別PR）を追加した。
+
 ### 変更
 
 - CHANGELOGの未リリース節の表記を `[Unreleased]` に統一し、バージョン管理の手順をCONTRIBUTINGに明記した。

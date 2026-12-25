@@ -1,4 +1,8 @@
-# セキュリティポリシー
+# Security Policy
 
-脆弱性を見つけた場合は、公開 Issue ではなくリポジトリ管理者へ直接連絡してください。
-本サイトは静的サイトで、利用者の個人情報や認証情報を扱いません。
+[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+
+If you find a vulnerability, please contact the repository maintainer
+directly instead of opening a public issue.
+This site is a static site and does not handle users' personal
+information or credentials.

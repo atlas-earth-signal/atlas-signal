@@ -1,7 +1,13 @@
-# コントリビューション
+# Contributing
 
-- TypeScript コードは Google TypeScript Style Guide に準拠し、`npm run check` を通してください。
-- コメントの見出しは絵文字を付けた1行形式（`// 📌 ○○` など）でそろえ、本文は日本語で書きます。
-- 掲載内容の変更は `src/data/site-data.ts` に集約し、件数（種別34件・提供面5件）を
-  変える場合はテストと README も合わせて更新してください。
-- 実在を確認できない URL・数値を掲載しないでください。出典が確認できるものだけを書きます。
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+
+- TypeScript code follows the Google TypeScript Style Guide; please make
+  sure `npm run check` passes.
+- Comment headings use the one-line format with an emoji
+  (e.g. `// 📌 Heading`), and comment bodies are written in Japanese.
+- Centralize published-content changes in `src/data/site-data.ts`; when
+  changing counts (34 kinds / 5 surfaces), update the tests and README
+  as well.
+- Do not publish URLs or figures whose existence cannot be verified.
+  Write only what can be sourced.

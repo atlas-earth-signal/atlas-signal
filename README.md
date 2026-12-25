@@ -1,49 +1,65 @@
 # ATLAS Signal
 
-ATLAS の提供方法と仕組みを案内する公式サイトです。地震・津波・気象などの防災情報を集約する
-ATLAS が、どの提供面で・どう始めれば使えるかをまとめています。
+[English](README.md) | [日本語](README.ja.md)
 
-| 項目 | 内容 |
+The official site explaining how ATLAS is provided and how it works. It
+summarizes on which surfaces ATLAS — which aggregates disaster
+information such as earthquakes, tsunamis, and weather — can be used,
+and how to get started.
+
+| Item | Detail |
 | --- | --- |
-| バージョン | 0.1.0 |
-| 実装 | React + TypeScript + Vite（静的サイト） |
-| リポジトリ | atlas-earth-signal/atlas-signal |
+| Version | 0.1.0 |
+| Implementation | React + TypeScript + Vite (static site) |
+| Repository | atlas-earth-signal/atlas-signal |
 
-## ページ構成
+## Pages
 
-| パス | 内容 |
+| Path | Content |
 | --- | --- |
-| `/` | トップ。全体構成の図解、提供面5件のカード、対応34種別の一覧、bosai への導線 |
-| `/architecture` | 全体構成（情報源・ATLAS・配信・提供面・利用者の5層） |
-| `/services` | 提供方法5件の一覧 |
-| `/services/<提供面id>` | 提供面ごとの詳細（全5件。対象・提供形態・状態・始め方・備考、Bot はコマンド表つき） |
-| `/kinds` | 対応情報34種別の一覧・検索、提供面ごとの対応表、震度の色見本、津波の段階、情報源と出典表記 |
-| `/<種別id>` | 種別ごとの詳細（全34種別。内容・主な情報源・提供面ごとの対応、前後の種別への移動） |
-| `/about` | 仕組みと運用（処理の流れ、重複排除、配信と回復、限定提供、マスターデータ、免責） |
+| `/` | Top page. Overview diagram, cards for the 5 surfaces, list of the 34 supported kinds, link to bosai |
+| `/architecture` | Overall structure (5 layers: sources, ATLAS, delivery, surfaces, users) |
+| `/services` | List of the 5 surfaces |
+| `/services/<surface-id>` | Per-surface details (all 5: audience, form, status, getting started, notes; the Bot includes a command table) |
+| `/kinds` | List and search of the 34 supported information kinds, per-surface support table, intensity color samples, tsunami stages, sources and attribution notation |
+| `/<kind-id>` | Per-kind details (all 34 kinds: content, main sources, per-surface support, navigation to adjacent kinds) |
+| `/about` | How it works and operations (processing flow, deduplication, delivery and recovery, limited availability, master data, disclaimer) |
 
-掲載データの正本は `src/data/site-data.ts` です。ページはこのデータを描画します。
-提供面IDは `atlas-bot` / `atlas-global` / `bosai` / `clients` / `atlas-api` の5件です。
+The source of truth for published data is `src/data/site-data.ts`;
+pages render this data. Surface IDs are the five `atlas-bot` /
+`atlas-global` / `bosai` / `clients` / `atlas-api`.
 
-## 開発手順
+## Development
 
 ```sh
 npm ci
-npm run dev     # 開発サーバー
-npm run check   # lint（gts）・型・テスト・ビルド
-npm run preview # ビルド結果の確認
+npm run dev     # development server
+npm run check   # lint (gts), types, tests, build
+npm run preview # check the build output
 ```
 
-Node.js 22 以上が必要です。環境変数は必須ではありません（`.env.example` 参照）。
+Node.js 22 or later is required. No environment variables are required
+(see `.env.example`).
 
-## 設計方針
+## Design policy
 
-- 掲載内容は `src/data/site-data.ts` に集約し、React + TypeScript + Vite の
-  データ駆動構成で44ページ（404ページを除く）を描画します。
-- 重要情報をファーストビューに集約し、カード・グリッド・横並びの構成図で
-  階層を作っています（狭い画面では縦積みに切り替わります）。
-- 稼働サーバーの詳細など個人インフラ情報は掲載しません。マスターデータは
-  全67データセットの件数表を仕組みと運用ページに掲載しています。
-- Discord Bot の招待リンクは、実在を確認できない URL を作らない方針から掲載せず、
-  「運営からの案内をご確認ください」と案内しています。
-- ATLAS API は一般公開 API ではなく、利用は名前付きクライアント単位の限定提供であることを明記しています。
-  緊急地震速報は DMDSS の二次利用制限のため、許可されたクライアントにのみ配信します。
+- Published content is centralized in `src/data/site-data.ts`, rendered
+  as 44 pages (excluding the 404 page) in a data-driven React +
+  TypeScript + Vite structure.
+- Key information is gathered in the first view, with hierarchy built
+  from cards, grids, and horizontal diagrams (stacking vertically on
+  narrow screens).
+- Personal infrastructure details such as production server specifics
+  are not published. Master data is presented as a count table of all
+  67 datasets on the how-it-works and operations page.
+- No Discord Bot invite link is published, under a policy of not
+  creating URLs whose existence cannot be verified; the site instead
+  asks visitors to check the operator's guidance.
+- The site states clearly that the ATLAS API is not a public API and is
+  available on a limited basis per named client. Earthquake early
+  warnings are delivered only to permitted clients due to DMDSS
+  secondary-use restrictions.
+
+## License
+
+MIT License (see `LICENSE`).

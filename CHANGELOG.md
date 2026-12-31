@@ -7,6 +7,7 @@
 ## [Unreleased]
 
 ### 追加
+- 📌 READMEを日本語正本に統一した（日本語を `README.md`、英語を `README.en.md` とし、相互リンクと参照を更新）。
 
 - Dependabot（週次、minor/patchはグループ化、majorは個別PR）を追加した。
 - Issue／PRテンプレートを追加した。

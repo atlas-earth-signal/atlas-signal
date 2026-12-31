@@ -1,23 +1,18 @@
-# Contributing
+# コントリビューション
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-- TypeScript code follows the Google TypeScript Style Guide; please make
-  sure `npm run check` passes.
-- Comment headings use the one-line format with an emoji
-  (e.g. `// 📌 Heading`), and comment bodies are written in Japanese.
-- Centralize published-content changes in `src/data/site-data.ts`; when
-  changing counts (34 kinds / 5 surfaces), update the tests and README
-  as well.
-- Do not publish URLs or figures whose existence cannot be verified.
-  Write only what can be sourced.
+- TypeScript コードは Google TypeScript Style Guide に準拠し、`npm run check` を通してください。
+- コメントの見出しは絵文字を付けた1行形式（`// 📌 ○○` など）でそろえ、本文は日本語で書きます。
+- 掲載内容の変更は `src/data/site-data.ts` に集約し、件数（種別34件・提供面5件）を
+  変える場合はテストと README も合わせて更新してください。
+- 実在を確認できない URL・数値を掲載しないでください。出典が確認できるものだけを書きます。
 
-## Versioning
+## バージョン管理
 
-- Versions follow Semantic Versioning. The canonical version lives in
-  `package.json`; keep the README and tests in step when it changes.
-- Record changes under `## [Unreleased]` in `CHANGELOG.md` (Keep a
-  Changelog format) and rename that section to `## [X.Y.Z] - YYYY-MM-DD`
-  at release time.
-- Tags are GPG-signed `vX.Y.Z` only. Release notes follow the Misskey
-  style: area headings with one-line `Enhance:` / `Fix:` items.
+- バージョン番号はセマンティック バージョニングに従います。正本は
+  `package.json` で、変更時はREADMEとテストもそろえます。
+- 変更は `CHANGELOG.md` の `## [Unreleased]`（Keep a Changelog形式）に
+  記録し、リリース時に `## [X.Y.Z] - YYYY-MM-DD` へ改名します。
+- タグはGPG署名付き `vX.Y.Z` のみです。リリース文はMisskey形式
+  （領域見出し＋1行の `Enhance:` / `Fix:` 項目）で書きます。
